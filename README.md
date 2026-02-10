@@ -6,7 +6,340 @@
 
 To make it easy for you to get started with GitLab, here's a list of recommended next steps.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+Already a pro? Just edit this # AI-Powered Smart Card Scanner
+
+A production-ready web application that uses AI and OCR to scan and extract information from visiting cards, ID cards, and NID cards. Built with Next.js, FastAPI, EasyOCR, and Groq AI.
+
+## 🌟 Features
+
+- **📸 Camera Capture**: Use device camera to scan cards in real-time
+- **🤖 AI-Powered OCR**: Extract text in English and Bangla using EasyOCR
+- **🧠 Intelligent Classification**: Automatically detect card type (Visiting Card, ID Card, NID Card)
+- **📊 Structured Data Extraction**: Convert unstructured text to JSON using Groq AI
+- **📇 VCF Generation**: Create downloadable contact files with embedded images
+- **📍 GPS Tracking**: Capture location data with each scan
+- **💾 PostgreSQL Database**: Store all scan records with full metadata
+- **🎨 Modern UI**: Clean, responsive interface built with Next.js and Tailwind CSS
+
+## 🏗️ Architecture
+
+```
+ai-powered-smart-card-scanner/
+├── frontend/                    # Next.js Frontend
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── layout.tsx      # Root layout
+│   │   │   ├── page.tsx        # Home page
+│   │   │   └── globals.css     # Global styles
+│   │   └── components/
+│   │       └── CardScanner.tsx # Main scanner component
+│   ├── package.json
+│   ├── tsconfig.json
+│   └── tailwind.config.js
+│
+└── backend/                     # FastAPI Backend
+    ├── app/
+    │   ├── api/
+    │   │   └── endpoints.py    # API routes
+    │   ├── services/
+    │   │   ├── ocr_service.py  # EasyOCR integration
+    │   │   └── ai_service.py   # Groq AI integration
+    │   ├── models/
+    │   │   ├── database.py     # SQLAlchemy setup
+    │   │   └── card_scan.py    # Database model
+    │   └── utils/
+    │       └── vcf_generator.py # VCF file generation
+    ├── uploads/                 # Stored files
+    │   ├── cards/              # Card images
+    │   └── vcf/                # Generated VCF files
+    ├── main.py                 # FastAPI entry point
+    ├── requirements.txt        # Python dependencies
+    └── .env.example           # Environment variables template
+```
+
+## 🚀 Installation & Setup
+
+### Prerequisites
+
+- **Node.js** 18+ and npm
+- **Python** 3.9+
+- **PostgreSQL** 14+
+- **Groq API Key** (Get from [console.groq.com](https://console.groq.com))
+
+### Backend Setup
+
+1. **Navigate to backend directory**:
+   ```bash
+   cd backend
+   ```
+
+2. **Create and activate virtual environment**:
+   ```bash
+   python -m venv venv
+   
+   # On Linux/Mac:
+   source venv/bin/activate
+   
+   # On Windows:
+   venv\Scripts\activate
+   ```
+
+3. **Install dependencies**:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. **Set up PostgreSQL database**:
+   ```bash
+   # Create database
+   sudo -u postgres psql
+   CREATE DATABASE card_scanner_db;
+   CREATE USER your_user WITH PASSWORD 'your_password';
+   GRANT ALL PRIVILEGES ON DATABASE card_scanner_db TO your_user;
+   \q
+   ```
+
+5. **Configure environment variables**:
+   ```bash
+   cp .env.example .env
+   ```
+   
+   Edit `.env` and add your credentials:
+   ```env
+   DATABASE_URL=postgresql://your_user:your_password@localhost:5432/card_scanner_db
+   GROQ_API_KEY=your_groq_api_key_here
+   HOST=0.0.0.0
+   PORT=8000
+   CORS_ORIGINS=http://localhost:3000
+   OCR_LANGUAGES=en,bn
+   ```
+
+6. **Run the backend server**:
+   ```bash
+   python main.py
+   ```
+   
+   Backend will be available at `http://localhost:8000`
+
+### Frontend Setup
+
+1. **Navigate to frontend directory**:
+   ```bash
+   cd frontend
+   ```
+
+2. **Install dependencies**:
+   ```bash
+   npm install
+   ```
+
+3. **Configure environment**:
+   ```bash
+   # .env.local is already created with:
+   NEXT_PUBLIC_API_URL=http://localhost:8000
+   ```
+
+4. **Run the development server**:
+   ```bash
+   npm run dev
+   ```
+   
+   Frontend will be available at `http://localhost:3000`
+
+## 📖 Usage
+
+1. **Open the application** in your browser: `http://localhost:3000`
+
+2. **Click "Start Camera"** to activate your device camera
+
+3. **Position the card** in the camera view and click "📸 Capture Image"
+
+4. **Click "✨ Scan Card"** to process the image
+
+5. **View extracted information** displayed on screen
+
+6. **Download VCF file** by clicking "📥 Download VCF Contact File"
+
+## 🔌 API Endpoints
+
+### POST `/api/scan-card`
+Scan a card and extract information
+
+**Request**:
+- `file`: Image file (multipart/form-data)
+- `latitude`: GPS latitude (optional)
+- `longitude`: GPS longitude (optional)
+
+**Response**:
+```json
+{
+  "card_type": "Visiting Card",
+  "extracted_data": {
+    "name": "John Doe",
+    "designation": "Software Engineer",
+    "company": "Tech Corp",
+    "phone": "+1234567890",
+    "email": "john@example.com",
+    "address": "123 Main St"
+  },
+  "vcf_download_url": "/uploads/vcf/contact_uuid.vcf",
+  "scan_time": "2026-02-08T12:00:00",
+  "location": {
+    "latitude": 23.8103,
+    "longitude": 90.4125
+  }
+}
+```
+
+### GET `/api/scans`
+Get all scans with pagination
+
+**Query Parameters**:
+- `skip`: Number of records to skip (default: 0)
+- `limit`: Max records to return (default: 10)
+
+### GET `/api/scans/{scan_id}`
+Get a specific scan by ID
+
+### GET `/health`
+Health check endpoint
+
+## 🧪 Testing
+
+### Test OCR Service
+```bash
+cd backend
+python -c "from app.services.ocr_service import OCRService; ocr = OCRService(); print('✅ OCR Ready')"
+```
+
+### Test AI Service
+```bash
+cd backend
+python -c "from app.services.ai_service import AIService; ai = AIService(); print('✅ AI Ready')"
+```
+
+### Test Database Connection
+```bash
+cd backend
+python -c "from app.models.database import engine; engine.connect(); print('✅ Database Connected')"
+```
+
+## 🛠️ Technology Stack
+
+### Frontend
+- **Next.js 14** - React framework
+- **TypeScript** - Type safety
+- **Tailwind CSS** - Styling
+- **Axios** - HTTP client
+
+### Backend
+- **FastAPI** - High-performance web framework
+- **EasyOCR** - Optical character recognition
+- **Groq API** - AI-powered text analysis (LLaMA 3.3)
+- **SQLAlchemy** - ORM for PostgreSQL
+- **OpenCV** - Image preprocessing
+- **Pillow** - Image manipulation
+
+### Database
+- **PostgreSQL** - Relational database
+
+## 📦 Deployment
+
+### Backend Deployment (Docker)
+
+Create `Dockerfile` in backend:
+```dockerfile
+FROM python:3.9-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+```
+
+Build and run:
+```bash
+docker build -t card-scanner-backend .
+docker run -p 8000:8000 --env-file .env card-scanner-backend
+```
+
+### Frontend Deployment (Vercel)
+
+```bash
+cd frontend
+npm run build
+vercel deploy
+```
+
+## 🔐 Security Notes
+
+- Never commit `.env` files to version control
+- Use environment variables for all sensitive data
+- Implement rate limiting for production
+- Add authentication for API endpoints
+- Sanitize file uploads
+- Use HTTPS in production
+
+## 🐛 Troubleshooting
+
+### OCR not working
+- Ensure image is clear and well-lit
+- Check if EasyOCR models are downloaded
+- Try preprocessing the image
+
+### AI extraction failing
+- Verify Groq API key is valid
+- Check API rate limits
+- Ensure OCR text has sufficient content
+
+### Database connection errors
+- Verify PostgreSQL is running
+- Check DATABASE_URL format
+- Ensure database user has proper permissions
+
+### Camera not accessible
+- Grant camera permissions in browser
+- Use HTTPS (required for camera access)
+- Check browser compatibility
+
+## 📝 License
+
+MIT License - See LICENSE file for details
+
+## 🤝 Contributing
+
+Contributions are welcome! Please follow these steps:
+
+1. Fork the repository
+2. Create a feature branch
+3. Commit your changes
+4. Push to the branch
+5. Open a pull request
+
+## 👨‍💻 Author
+
+Built with ❤️ by AI Engineering Team
+
+## 📞 Support
+
+For issues and questions:
+- GitHub Issues: [Create an issue]
+- Email: support@example.com
+
+---
+
+**Note**: This is a production-ready minimal working example. For enterprise deployment, consider adding:
+- User authentication (JWT, OAuth)
+- Rate limiting
+- Monitoring and logging (Sentry, LogRocket)
+- Caching (Redis)
+- Load balancing
+- CI/CD pipelines
+- Automated testing and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
 
 ## Add your files
 
